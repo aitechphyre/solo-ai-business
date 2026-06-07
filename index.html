@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Loading — Solo AI Business</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: #0a0818;
+    overflow: hidden;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  #ls-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+  }
+
+  .ls-content {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+  }
+
+  .ls-corner-tl, .ls-corner-tr, .ls-corner-bl, .ls-corner-br {
+    position: fixed;
+    width: 28px;
+    height: 28px;
+    opacity: 0.5;
+    z-index: 20;
+  }
+  .ls-corner-tl { top: 24px; left: 24px; border-top: 1.5px solid #7F77DD; border-left: 1.5px solid #7F77DD; border-radius: 4px 0 0 0; }
+  .ls-corner-tr { top: 24px; right: 24px; border-top: 1.5px solid #D4537E; border-right: 1.5px solid #D4537E; border-radius: 0 4px 0 0; }
+  .ls-corner-bl { bottom: 24px; left: 24px; border-bottom: 1.5px solid #D4537E; border-left: 1.5px solid #D4537E; border-radius: 0 0 0 4px; }
+  .ls-corner-br { bottom: 24px; right: 24px; border-bottom: 1.5px solid #7F77DD; border-right: 1.5px solid #7F77DD; border-radius: 0 0 4px 0; }
+
+  .ls-icon-ring {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(127,119,221,0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 2.2rem;
+    position: relative;
+    animation: ringPulse 3s ease-in-out infinite;
+  }
+  .ls-icon-ring::before {
+    content: '';
+    position: absolute;
+    inset: -10px;
+    border-radius: 50%;
+    border: 1px solid rgba(212,83,126,0.22);
+    animation: ringPulse 3s ease-in-out infinite 0.5s;
+  }
+  .ls-icon-ring::after {
+    content: '';
+    position: absolute;
+    inset: -22px;
+    border-radius: 50%;
+    border: 1px solid rgba(127,119,221,0.1);
+    animation: ringPulse 3s ease-in-out infinite 1s;
+  }
+
+  @keyframes ringPulse {
+    0%, 100% { opacity: 0.6; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.05); }
+  }
+
+  .ls-ai-core {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 38%, #9b8ff5, #534AB7 60%, #302b63);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: corePulse 2.4s ease-in-out infinite;
+    box-shadow: 0 0 32px rgba(127,119,221,0.6), 0 0 70px rgba(127,119,221,0.22);
+  }
+
+  @keyframes corePulse {
+    0%, 100% { box-shadow: 0 0 32px rgba(127,119,221,0.6), 0 0 70px rgba(127,119,221,0.22); }
+    50% { box-shadow: 0 0 44px rgba(212,83,126,0.65), 0 0 90px rgba(127,119,221,0.32); }
+  }
+
+  .ls-ai-symbol {
+    color: #fff;
+    font-size: 24px;
+    font-weight: 700;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    line-height: 1;
+    user-select: none;
+  }
+
+  .ls-badge {
+    font-size: 10px;
+    letter-spacing: 2.8px;
+    text-transform: uppercase;
+    color: #7F77DD;
+    margin-bottom: 0.65rem;
+    font-weight: 500;
+    animation: fadeInUp 0.8s ease 0.2s both;
+  }
+
+  .ls-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 5vw, 46px);
+    font-weight: 900;
+    color: #fff;
+    line-height: 1.15;
+    margin-bottom: 0.6rem;
+    animation: fadeInUp 0.8s ease 0.4s both;
+  }
+
+  .ls-title span { color: #D4537E; font-style: italic; }
+
+  .ls-sub {
+    font-size: 14px;
+    color: rgba(255,255,255,0.4);
+    margin-bottom: 2.8rem;
+    font-weight: 300;
+    letter-spacing: 0.2px;
+    animation: fadeInUp 0.8s ease 0.6s both;
+  }
+
+  .ls-bar-wrap {
+    width: 240px;
+    height: 3px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 100px;
+    overflow: hidden;
+    margin-bottom: 1rem;
+    animation: fadeInUp 0.8s ease 0.8s both;
+  }
+
+  .ls-bar {
+    height: 100%;
+    border-radius: 100px;
+    background: linear-gradient(90deg, #534AB7, #D4537E, #7F77DD);
+    background-size: 300% 100%;
+    width: 0%;
+    animation: barSlide 2.5s cubic-bezier(.4,0,.2,1) forwards,
+               shimmer 2s linear infinite 2.5s;
+  }
+
+  @keyframes barSlide {
+    0%   { width: 0%; }
+    25%  { width: 30%; }
+    55%  { width: 68%; }
+    80%  { width: 89%; }
+    100% { width: 100%; }
+  }
+
+  @keyframes shimmer {
+    0%   { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  .ls-status-wrap {
+    position: relative;
+    min-width: 200px;
+    height: 18px;
+    text-align: center;
+    animation: fadeInUp 0.8s ease 1s both;
+  }
+
+  .ls-status-wrap span {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 11px;
+    color: rgba(255,255,255,0.28);
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    transition: opacity 0.5s ease;
+  }
+
+  .ls-dots {
+    display: flex;
+    gap: 7px;
+    margin-top: 1.6rem;
+    animation: fadeInUp 0.8s ease 1.2s both;
+  }
+
+  .ls-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #534AB7;
+    animation: dotBounce 1.4s ease-in-out infinite;
+  }
+  .ls-dot:nth-child(2) { animation-delay: 0.2s; background: #7F77DD; }
+  .ls-dot:nth-child(3) { animation-delay: 0.4s; background: #D4537E; }
+
+  @keyframes dotBounce {
+    0%, 80%, 100% { transform: scale(1); opacity: 0.45; }
+    40% { transform: scale(1.5); opacity: 1; }
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .ls-version {
+    position: fixed;
+    bottom: 20px;
+    right: 28px;
+    font-size: 10px;
+    color: rgba(255,255,255,0.12);
+    letter-spacing: 1.2px;
+    z-index: 20;
+  }
+
+  .ls-tagline {
+    position: fixed;
+    bottom: 20px;
+    left: 28px;
+    font-size: 10px;
+    color: rgba(255,255,255,0.12);
+    letter-spacing: 1px;
+    z-index: 20;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="ls-canvas"></canvas>
+
+<div class="ls-corner-tl"></div>
+<div class="ls-corner-tr"></div>
+<div class="ls-corner-bl"></div>
+<div class="ls-corner-br"></div>
+
+<div class="ls-content">
+  <div class="ls-icon-ring">
+    <div class="ls-ai-core">
+      <span class="ls-ai-symbol">AI</span>
+    </div>
+  </div>
+
+  <div class="ls-badge">✦ Solo AI Business</div>
+  <h1 class="ls-title">Building Your<br><span>AI Empire</span></h1>
+  <p class="ls-sub">Initializing your 30-minute launch toolkit...</p>
+
+  <div class="ls-bar-wrap">
+    <div class="ls-bar"></div>
+  </div>
+
+  <div class="ls-status-wrap">
+    <span id="st1">Connecting AI tools...</span>
+    <span id="st2" style="opacity:0;">Loading your roadmap...</span>
+    <span id="st3" style="opacity:0;">Almost ready...</span>
+  </div>
+
+  <div class="ls-dots">
+    <div class="ls-dot"></div>
+    <div class="ls-dot"></div>
+    <div class="ls-dot"></div>
+  </div>
+</div>
+
+<div class="ls-version">v1.0 · AI Edition</div>
+<div class="ls-tagline">No code. Pure AI.</div>
+
+<script>
+(function () {
+  const canvas = document.getElementById('ls-canvas');
+  const ctx = canvas.getContext('2d');
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const COLORS = ['#534AB7', '#7F77DD', '#AFA9EC', '#D4537E', '#993556', '#302b63'];
+  const PCOUNT = 100;
+  const particles = [];
+
+  for (let i = 0; i < PCOUNT; i++) {
+    particles.push({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      vx: (Math.random() - 0.5) * 0.38,
+      vy: (Math.random() - 0.5) * 0.38,
+      r: Math.random() * 1.9 + 0.5,
+      color: COLORS[Math.floor(Math.random() * COLORS.length)],
+      alpha: Math.random() * 0.65 + 0.2,
+      pulse: Math.random() * Math.PI * 2,
+      pulseSpeed: Math.random() * 0.022 + 0.008
+    });
+  }
+
+  const hexagons = [];
+  for (let i = 0; i < 14; i++) {
+    hexagons.push({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      size: Math.random() * 32 + 14,
+      alpha: Math.random() * 0.07 + 0.02,
+      vx: (Math.random() - 0.5) * 0.16,
+      vy: (Math.random() - 0.5) * 0.16,
+      rot: Math.random() * Math.PI,
+      rotSpeed: (Math.random() - 0.5) * 0.003,
+      color: Math.random() > 0.5 ? '#7F77DD' : '#D4537E'
+    });
+  }
+
+  function hexPath(x, y, size, rot) {
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = rot + (Math.PI / 3) * i;
+      i === 0
+        ? ctx.moveTo(x + size * Math.cos(a), y + size * Math.sin(a))
+        : ctx.lineTo(x + size * Math.cos(a), y + size * Math.sin(a));
+    }
+    ctx.closePath();
+  }
+
+  const CONN = 115;
+
+  function draw() {
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    ctx.fillStyle = '#0a0818';
+    ctx.fillRect(0, 0, W, H);
+
+    const g1 = ctx.createRadialGradient(W * 0.35, H * 0.45, 0, W * 0.5, H * 0.5, W * 0.55);
+    g1.addColorStop(0, 'rgba(83,74,183,0.24)');
+    g1.addColorStop(0.5, 'rgba(48,43,99,0.14)');
+    g1.addColorStop(1, 'rgba(10,8,24,0)');
+    ctx.fillStyle = g1;
+    ctx.fillRect(0, 0, W, H);
+
+    const g2 = ctx.createRadialGradient(W * 0.75, H * 0.28, 0, W * 0.75, H * 0.28, W * 0.42);
+    g2.addColorStop(0, 'rgba(212,83,126,0.14)');
+    g2.addColorStop(1, 'rgba(10,8,24,0)');
+    ctx.fillStyle = g2;
+    ctx.fillRect(0, 0, W, H);
+
+    hexagons.forEach(h => {
+      h.x += h.vx; h.y += h.vy; h.rot += h.rotSpeed;
+      if (h.x < -60) h.x = W + 60;
+      if (h.x > W + 60) h.x = -60;
+      if (h.y < -60) h.y = H + 60;
+      if (h.y > H + 60) h.y = -60;
+      ctx.save();
+      hexPath(h.x, h.y, h.size, h.rot);
+      ctx.strokeStyle = h.color;
+      ctx.globalAlpha = h.alpha;
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    particles.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      p.pulse += p.pulseSpeed;
+      if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+      if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+    });
+
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const a = particles[i], b = particles[j];
+        const dx = a.x - b.x, dy = a.y - b.y;
+        const d = Math.sqrt(dx * dx + dy * dy);
+        if (d < CONN) {
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = '#7F77DD';
+          ctx.globalAlpha = (1 - d / CONN) * 0.18;
+          ctx.lineWidth = 0.6;
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+      }
+    }
+
+    particles.forEach(p => {
+      const pr = p.r * (1 + 0.3 * Math.sin(p.pulse));
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, pr, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = p.alpha * (0.8 + 0.2 * Math.sin(p.pulse));
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    });
+
+    requestAnimationFrame(draw);
+  }
+
+  draw();
+
+  const statuses = [
+    document.getElementById('st1'),
+    document.getElementById('st2'),
+    document.getElementById('st3')
+  ];
+  let step = 0;
+
+  function cycleStatus() {
+    statuses.forEach(s => { s.style.opacity = '0'; });
+    statuses[step % 3].style.opacity = '1';
+    step++;
+  }
+  cycleStatus();
+  setInterval(cycleStatus, 2200);
+
+  /* Auto-redirect after 4 seconds — change the URL below */
+  setTimeout(() => { window.location.href = "landing.html"; }, 4000);
+})();
+</script>
+</body>
+</html>
